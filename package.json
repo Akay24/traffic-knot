@@ -1,0 +1,28 @@
+{
+  "name": "traffic-knot",
+  "version": "1.0.0",
+  "description": "Traffic Knot \u2014 Tap cars to clear the jammed junction without causing a crash!",
+  "license": "MIT",
+  "author": "Akay24",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Akay24/traffic-knot.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:portals": "npm run build && node scripts/build-portals.mjs all",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
