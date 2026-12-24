@@ -15,13 +15,14 @@ export class GameScene extends Phaser.Scene {
   private cars: Car[] = []; private level = 1; private score = 0;
   constructor() { super(SCENES.GAME); }
   public create(): void {
+    this.cameras.main.setBackgroundColor(PALETTE.bgDeep);
     addAmbientBackdrop(this, PALETTE.accent, 14);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.state === 'PLAYING') burstFX(this, p.x, p.y, PALETTE.accent, 12); });
     this.state = 'PLAYING'; this.level = 1; this.score = 0;
     this.gfx = this.add.graphics();
     this.hudText = this.add.text(20, 18, '', { fontFamily: GAME_CONSTANTS.MONO_FAMILY, fontSize: '14px', fontStyle: 'bold', color: PALETTE.accentCss }).setResolution(getTextResolution()).setDepth(5);
     const pBtn = this.add.text(this.scale.width - 22, 22, '⏸', { fontSize: '22px', color: '#f8fafc' }).setOrigin(1, 0).setInteractive({ useHandCursor: true }).setDepth(5);
-    pBtn.on('pointerdown', (p: Phaser.Input.Pointer) => { p.event.stopPropagation(); this.pauseGame(); });
+    pBtn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => { e.stopPropagation(); this.pauseGame(); });
     this.loadLevel();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this.state !== 'PLAYING' || (p.x > this.scale.width - 70 && p.y < 70)) return;
@@ -37,11 +38,13 @@ export class GameScene extends Phaser.Scene {
   }
   private loadLevel(): void {
     const cx = this.scale.width / 2; const cy = this.scale.height / 2 + 12;
+    const spd = 280 + this.level * 55;
+    const offset = Math.max(96, 132 - this.level * 6);
     this.cars = [
-      { x: cx - 120, y: cy, vx: 320, vy: 0, color: 0xf97316, moving: false, gone: false },
-      { x: cx, y: cy - 120, vx: 0, vy: 320, color: 0x38bdf8, moving: false, gone: false },
-      { x: cx + 120, y: cy, vx: -320, vy: 0, color: 0x22c55e, moving: false, gone: false },
-      { x: cx, y: cy + 120, vx: 0, vy: -320, color: 0xeab308, moving: false, gone: false },
+      { x: cx - offset, y: cy, vx: spd, vy: 0, color: 0xf97316, moving: false, gone: false },
+      { x: cx, y: cy - offset, vx: 0, vy: spd, color: 0x38bdf8, moving: false, gone: false },
+      { x: cx + offset, y: cy, vx: -spd, vy: 0, color: 0x22c55e, moving: false, gone: false },
+      { x: cx, y: cy + offset, vx: 0, vy: -spd, color: 0xeab308, moving: false, gone: false },
     ];
     this.hudText.setText(`KNOT ${this.level}/4 · TAP CARS ONE BY ONE · SCORE ${formatScore(this.score)}`);
   }
@@ -73,7 +76,7 @@ export class GameScene extends Phaser.Scene {
       }
       this.loadLevel();
     }
-    const g = this.gfx; g.clear(); g.fillStyle(PALETTE.bgDeep, 1).fillRect(0, 0, width, height);
+    const g = this.gfx; g.clear(); 
     g.fillStyle(PALETTE.panel, 1).fillRect(width / 2 - 44, 0, 88, height).fillRect(0, height / 2 - 32, width, 88);
     for (const c of this.cars) {
       if (c.gone) continue;
